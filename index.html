@@ -18,7 +18,7 @@ body{background:var(--bg);color:var(--fg);font:15px/1.6 'Plus Jakarta Sans',syst
 .ring{width:128px;aspect-ratio:1;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center}.ring span{width:96px;aspect-ratio:1;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:22px;font-weight:800}
 .cmp{border-radius:8px;padding:2px 4px}.cmp:hover,.hr[data-tip]:hover{background:var(--line)}
 #tip{position:fixed;z-index:20;background:var(--fg);color:var(--bg);padding:7px 11px;border-radius:8px;font-size:13px;font-weight:700;max-width:min(280px,90vw);pointer-events:none}
-.wrap{max-width:1180px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto;padding-block:10px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 h1{font-size:clamp(21px,3.4vw,32px);line-height:1.2;margin:6px 0;font-weight:800;text-wrap:balance}
 h2{font-size:19px;margin:0 0 4px}h3{font-size:15px;margin:0}
 p{margin:6px 0}a{color:var(--acc)}
@@ -64,8 +64,12 @@ th:first-child,td:first-child{text-align:left}
 .flow div{border:2px dashed var(--line);border-radius:10px;padding:12px}
 .cmp{margin:10px 0}.cmp .hr{grid-template-columns:74px 1fr 56px}
 ul{padding-left:20px;margin:8px 0}
+.lengket{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--bg);padding-top:10px}
+.lengket h1{font-size:clamp(20px,2.4vw,26px);margin:4px 0}.lengket nav{margin:8px 0 14px}
+@media (max-width:820px),(max-height:600px){.lengket{display:contents}nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}}
 </style>
 <div class="wrap">
+<div class="lengket">
 <header class="top">
  <div style="min-width:0;flex:1 1 420px">
   <span class="badge">Indikasi awal, SPPG per 8 Juni 2026</span>
@@ -75,6 +79,7 @@ ul{padding-left:20px;margin:8px 0}
  <div><button class="pri" id="dl">Unduh Rumus</button><div class="mut" id="dlmsg" role="status"></div></div>
 </header>
 <nav id="nav"></nav>
+</div>
 <main id="main"></main>
 </div>
 <dialog id="pop"></dialog>
