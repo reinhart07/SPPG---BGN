@@ -247,7 +247,7 @@ function table(){const $=i=>document.getElementById(i),q=$('q').value.toLowerCas
  $('tb').innerHTML=l.slice(page*10,page*10+10).map(r=>`<tr><td><button data-n="${r.n}">${r.n}</button></td><td>${f(r.st,1)}</td><td>${f(r.mk,2)}</td><td>${f(r.sp)}</td><td>${f(r.bl)}${r.n==='Papua Selatan'?' <span class="badge">perlu verifikasi</span>':''}</td><td>${f(r.ps)}</td><td>${f(r.sk,1)}</td></tr>`).join('')||'<tr><td colspan="7">Tidak ada provinsi yang cocok.</td></tr>';
  $('pg').textContent=`Halaman ${page+1} dari ${n} (${l.length} provinsi)`;$('pv').disabled=!page;$('nx').disabled=page>=n-1;}
 function route(){const h=PAGES[location.hash.slice(1)]?location.hash.slice(1):'ringkasan';
- document.getElementById('nav').innerHTML=Object.entries(PAGES).map(([k,[t]])=>`<a href="#${k}"${k===h?' aria-current="page"':''}>${t}</a>`).join('');
+ document.getElementById('nav').innerHTML=Object.entries(PAGES).map(([k,[t]])=>`<a href="#${k}"${k===h?' aria-current="page"':''}>${t}</a>`).join('')+'<a href="twin.html" style="--i:url(&quot;data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27%3E%3Cpath d=%27M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9%27/%3E%3C/svg%3E&quot;)">Digital Twin 3D</a>';
  document.getElementById('main').innerHTML=PAGES[h][1]();
  if(map){marks=[];map.remove();map=null}
  if(h==='peta'||h==='ringkasan')wireMap();

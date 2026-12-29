@@ -1,0 +1,114 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prototipe Digital Twin Dapur SPPG - Kota Soe</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<style>
+:root{--bg:#0c1719;--card:#122427;--fg:#e8f2f1;--mut:#93aeb0;--line:#24403f;--acc:#14b8a6;--bad:#f87171;--ok:#4ade80;--warn:#fbbf24}
+@media(prefers-color-scheme:light){:root{--bg:#f3f7f7;--card:#fff;--fg:#10282b;--mut:#587275;--line:#d5e2e2;--acc:#0f766e;--bad:#c62828;--ok:#15803d;--warn:#a16207}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.45 system-ui,sans-serif;height:100vh;display:grid;grid-template:"h h" auto "m s" 1fr "t s" auto/1fr 380px}
+header{grid-area:h;display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}h1{font-size:16px;margin:0}small{color:var(--mut)}a{color:var(--acc)}
+#map{grid-area:m;min-height:320px}aside{grid-area:s;overflow:auto;border-left:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:12px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;flex:none}h2{font-size:13px;margin:0 0 6px}
+#time{grid-area:t;display:flex;gap:10px;align-items:center;padding:10px 16px;border-top:1px solid var(--line)}#time input{flex:1;accent-color:var(--acc)}#jam{font-size:20px;font-weight:700;min-width:62px}
+button,select,input[type=number],input[type=text],input[type=time]{font:inherit;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:6px 9px}button{cursor:pointer}
+label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:5px 0}label input,label select{width:150px}
+table{width:100%;border-collapse:collapse;font-size:12px}td,th{border-bottom:1px solid var(--line);padding:4px;text-align:left;vertical-align:top}tr[data-i]{cursor:pointer}
+.tag{font-size:10px;font-weight:700;border:1px solid currentColor;border-radius:5px;padding:0 5px;margin-left:4px;white-space:nowrap}.RESMI{color:var(--ok)}.ATURAN{color:var(--acc)}.PERKIRAAN,.ASUMSI{color:var(--warn)}
+.bad{color:var(--bad)}.ok{color:var(--ok)}ul{margin:4px 0;padding-left:18px}
+.pin{width:26px;height:26px;border-radius:50%;border:2px solid #fff;display:grid;place-items:center;font-weight:700;font-size:12px;color:#fff;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.car{width:20px;height:14px;border-radius:4px;background:#f59e0b;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.5)}.car.telat{background:#dc2626}
+@media(max-width:860px){body{display:block;height:auto}#map{height:58vh}aside{border:0}}
+</style></head><body>
+<header><div><h1>Prototipe Digital Twin Dapur SPPG, Kota Soe (Timor Tengah Selatan)</h1><small>Simulasi perencanaan. Bukan data operasional harian, dan bukan penetapan resmi sekolah yang dilayani dapur ini.</small></div><div><a href="index.html">Kembali ke dashboard</a> &nbsp;<button id="b3d">Tampilan 2D</button></div></header>
+<div id="map"></div>
+<aside>
+ <div class="c" id="hasil" aria-live="polite"></div>
+ <div class="c" id="panel"></div>
+ <div class="c"><h2>Tujuan pengiriman</h2><table id="tab"></table><small>Centang untuk melayani. Klik nama untuk melihat parameternya.</small></div>
+ <details class="c"><summary><b>Aturan, asumsi, dan sumber</b></summary><div id="sumber"></div></details>
+</aside>
+<div id="time"><button id="play">Putar</button><span id="jam">04:00</span><input id="slider" type="range" step="any" aria-label="Waktu simulasi"><select id="laju" aria-label="Kecepatan animasi"><option value="0.5">Lambat</option><option value="1" selected>Sedang</option><option value="3">Cepat</option></select><small id="status"></small></div>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+const SPPG=[{"n": "SPPG TIMOR TENGAH SELATAN MOLLO BARAT KOA", "a": "FATULIMAN RT 16 RW 8, DUSUN 2, DESA KOA, KEC. MOLLO BARAT, KAB. TIMOR TENGAH SELATAN, NUSA TENGGARA TIMUR"}, {"n": "SPPG KAB TIMOR TENGAH SELATAN KUALIN TOINEKE", "a": "TOINEKE, KEC. KUALIN, KAB. TIMOR TENGAH SELATAN, PROV. NUSA TENGGARA TIMUR"}, {"n": "SPPG KAB TIMOR TENGAH SELATAN AMANUBAN BARAT MNELALETE", "a": "MNELALETE, KECAMATAN AMANUBAN BARAT, KABUPATEN TIMOR TENGAH SELATAN, NUSA TENGGARA TIMUR"}, {"n": "SPPG KAB TIMOR TENGAH SELATAN AMANUBAN SELATAN POLLO", "a": "DESA POLLO, KEC. AMANUBAN SELATAN, KAB. TIMOR TENGAH SELATAN, NUSA TENGGARA TIMUR"}, {"n": "SPPG KAB TIMOR TENGAH SELATAN AMANUBAN TENGAH NIKI-NIKI 2", "a": "NIKI NIKI, KEC. AMANUBAN TENGAH, KAB. TIMOR TENGAH SELATAN, NUSA TENGGARA TIMUR"}, {"n": "SPPG KAB TIMOR TENGAH SELATAN AMANUBAN TENGAH NIKI-NIKI", "a": "JLN. ACHMAD YANI, KEL. NIKI-NIKI, KEC. AMANUBAN TENGAH, KAB. TIMOR TENGAH SELATAN"}, {"n": "SPPG KAB TIMOR TENGAH SELATAN MOLLO UTARA O`BESI", "a": "KAMPUNG SABU A, O`BESI, KEC. MOLLO UTARA, KAB. TIMOR TENGAH SELATAN, NUSA TENGGARA TIMUR"}, {"n": "SPPG KAB TIMOR TENGAH SELATAN MOLLO SELATAN BILOTO", "a": "JL. BIKIUM, RT/RW 03/02 DUSUN BIKIUM, DESA BILOTO, KECAMATAN MOLLO SELATAN, KABUPATEN TIMOR TENGAH SELATAN, NUSA TENGGARA TIMUR"}, {"n": "SPPG TIMOR TENGAH SELATAN KOTA SOE KOTA BARU", "a": "JL. KI HAJAR DEWANTARA NO. 15, RT 002/RW 001, KEL. KOTA BARU, KEC. KOTA SOE, KAB. TIMOR TENGAH SELATAN, NUSA TENGGARA TIMUR"}, {"n": "SPPG KAB TIMOR TENGAH SELATAN KOTA SOE NUNUMEU 2", "a": "JL. KAKATUA KEL. NUNUMEU KEC. KOTA SOE, KAB. TIMOR TENGAH SELATAN, NUSA TENGGARA TIMUR"}, {"n": "SPPG TIMOR TENGAH SELATAN KOTA SOE NUNUMEU", "a": "JL. KAKAKTUA, RT 004/RW 002, KEL. NUNUMEU, KEC. KOTA SOE, KAB. TTS, PROV. NTT"}, {"n": "SPPG KAB TIMOR TENGAH SELATAN KOTA SOE KARANG SIRIH", "a": "JLN. GAJAH MADAH 056"}];
+const SK='https://sekolah.data.kemendikdasmen.go.id/',RF='https://referensi.data.kemendikdasmen.go.id/';
+const L=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+const D=[
+ {n:'SMP Negeri 1 SoE',j:'SMP',m:1036,lat:-9.8571967,lon:124.2844967,on:1,jm:'09:30',sm:L(RF+'tppk/tppk/anggota/50307203','jumlah murid')+', '+L(RF+'pendidikan/npsn/50307203','koordinat')},
+ {n:'SD GMIT Soe I',j:'SD',m:593,lat:-9.8657,lon:124.2805,on:1,jm:'09:00',sm:L(SK+'profil-sekolah/10DFB839-033C-E111-873F-71761A10AAF2','profil Sekolah Kita')},
+ {n:'SD Inpres SoE',j:'SD',m:173,lat:-9.86077,lon:124.2783083,on:1,jm:'09:00',sm:L('https://sekolah.data.kemdikbud.go.id/index.php/chome/profil/8066ee38-033c-e111-894e-ed5e48487cfb','jumlah murid 2022/2023')+', '+L(RF+'pendidikan/npsn/50306901','koordinat')},
+ {n:'SD Inpres Nonohonis',j:'SD',m:168,lat:-9.8364,lon:124.2876,on:1,jm:'09:00',sm:L(SK+'profil-sekolah/0006ED38-033C-E111-B4EC-DFE4336A072F','profil Sekolah Kita')},
+ {n:'SD Inpres Oebesa',j:'SD',m:516,lat:-9.866,lon:124.2893,on:0,jm:'09:00',sm:L(SK+'profil-sekolah/B031D738-033C-E111-B846-07DCB049CFED','profil Sekolah Kita')},
+ {n:'SD Inpres Oenasi',j:'SD',m:343,lat:-9.8513383,lon:124.28886,on:0,jm:'09:00',sm:L(SK+'profil-sekolah/C0DEEC38-033C-E111-9432-61B0303C3BBF','profil Sekolah Kita')},
+ {n:'Posyandu (balita, ibu hamil, menyusui)',j:'3B',m:300,lat:-9.8605,lon:124.2838,on:1,jm:'08:30',est:1,sm:'Jumlah 300 = '+L('https://health.detik.com/berita-detikhealth/d-8504943/mulai-2-juni-dapur-mbg-tak-prioritaskan-bumil-balita-bakal-ditutup-tak-ada-insentif','batas minimal 3B per SPPG')+'. Lokasi belum ada datanya.'}];
+const K={n:'SPPG Kota Soe Kota Baru',lat:-9.8575,lon:124.2841};
+const S=[
+ {n:'Pasar Inpres SoE',lat:-9.8760,lon:124.2830,bahan:'sayur, buah, beras, lauk',sm:L('https://rri.co.id/kupang/ekonomi/umkm/2212686/jelang-lebaran-harga-tomat-stabil','RRI: pasokan sayur lokal')},
+ {n:'Pemasok dari Kupang',lat:-10.1718,lon:123.6075,bahan:'beras, lauk (opsi jauh)',sm:L('https://kupang.antaranews.com/berita/5785/bkh-dengarkan-keluhan-pedagang-sambil-mengopi','ANTARA: SoE sekitar 110 km dari Kupang')}];
+const P={mulai:'04:00',siap:60,batch:500,menit:30,kemas:20,mobil:2,muat:500,bongkar:10,kali:1,cepat:25,sumber:0,berangkat:'02:00'};
+const $=i=>document.getElementById(i),mnt=s=>{const [a,b]=s.split(':');return +a*60+ +b},hm=m=>{m=Math.round(m);return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')},rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
+const jarakLurus=(a,b)=>{const r=Math.PI/180,x=(b.lat-a.lat)*r,y=(b.lon-a.lon)*r;return 12742*Math.asin(Math.sqrt(Math.sin(x/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(y/2)**2))};
+const rute={},kunci=(a,b)=>[a.lat,a.lon,b.lat,b.lon].join();
+function jalan(a,b){const k=kunci(a,b);if(!rute[k]){const km=jarakLurus(a,b)*1.3;rute[k]={km,min:km/P.cepat*60,xy:[[a.lon,a.lat],[b.lon,b.lat]],osrm:0};
+  fetch(`https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=full&geometries=geojson`).then(r=>r.json()).then(d=>{const x=d.routes&&d.routes[0];if(x){rute[k]={km:x.distance/1000,min:x.duration/60,xy:x.geometry.coordinates,osrm:1};jadwalUlang()}}).catch(()=>{})}
+ const r=rute[k];return r.osrm?r:{...r,min:r.km/P.cepat*60}}
+let H;
+function hitung(){
+ const t=D.filter(d=>d.on).sort((a,b)=>mnt(a.jm)-mnt(b.jm)),mulai=mnt(P.mulai),mobil=Array(Math.max(1,P.mobil|0)).fill(0),trip=[];let kum=0,akhir=mulai+P.siap;
+ for(const d of t){const r=jalan(K,d),tmp=r.min*P.kali;let sisa=d.m,tiba=0,matangAwal=null,jumlah=0;
+  while(sisa>0&&jumlah<20){const q=Math.min(sisa,Math.max(1,P.muat));kum+=q;sisa-=q;jumlah++;
+   const matang=mulai+P.siap+Math.ceil(kum/P.batch)*P.menit;akhir=Math.max(akhir,matang);matangAwal??=matang;
+   const i=mobil.indexOf(Math.min(...mobil)),brk=Math.max(mobil[i],matang+P.kemas),tb=brk+tmp;mobil[i]=tb+P.bongkar+tmp;tiba=Math.max(tiba,tb);trip.push({d,i,brk,tiba:tb,pulang:mobil[i],xy:r.xy,telat:tb>mnt(d.jm)})}
+  d.h={km:r.km,tmp,tiba,osrm:r.osrm,umur:mnt(d.jm)-matangAwal,telat:tiba>mnt(d.jm)}}
+ const sis=S[P.sumber],rs=jalan(sis,K),tibaBahan=mnt(P.berangkat)+rs.min*P.kali;
+ const porsi=t.reduce((s,d)=>s+d.m,0),murid=t.filter(d=>d.j!=='3B').reduce((s,d)=>s+d.m,0),b3=porsi-murid;
+ const kecil=t.reduce((s,d)=>s+(d.j==='3B'?d.m*0.5:d.j==='SD'?d.m*0.5:0),0),pagu=kecil*8000+(porsi-kecil)*10000;
+ const w=[];
+ if(porsi>3000)w.push(`Total ${porsi} porsi melewati batas 3.000.`);else if(porsi>2500)w.push(`Total ${porsi} porsi di atas 2.500: butuh juru masak bersertifikat.`);
+ if(murid>2000)w.push(`Peserta didik ${murid}, di atas kuota standar 2.000.`);if(b3>500)w.push(`Kelompok 3B ${b3}, di atas kuota 500.`);
+ for(const d of t){const h=d.h;if(h.km>6)w.push(`${d.n}: jarak ${h.km.toFixed(1)} km (batas 6 km).`);if(h.tmp>30)w.push(`${d.n}: waktu antar ${Math.round(h.tmp)} menit (batas 30).`);if(h.telat)w.push(`${d.n}: tiba ${hm(h.tiba)}, lewat jam makan ${d.jm}.`);if(h.umur>240)w.push(`${d.n}: dimakan lebih dari 4 jam setelah matang.`)}
+ if(tibaBahan>mulai)w.push(`Bahan dari ${sis.n} tiba ${hm(tibaBahan)}, setelah masak mulai ${P.mulai}.`);
+ H={t,trip,w,porsi,murid,b3,pagu,akhir,rs,tibaBahan,a:Math.min(mnt(P.berangkat),mulai),z:Math.ceil(Math.max(akhir,...trip.map(x=>x.pulang),tibaBahan)/15)*15}}
+function tampil(){
+ $('hasil').innerHTML=`<h2>Hasil simulasi</h2><table><tr><td>Porsi per hari</td><td><b>${H.porsi.toLocaleString('id-ID')}</b> (murid ${H.murid.toLocaleString('id-ID')}, 3B ${H.b3})</td></tr><tr><td>Pagu bahan pangan</td><td>${rp(H.pagu)}</td></tr><tr><td>Operasional (maks.)</td><td>${rp(H.porsi*3000)}</td></tr><tr><td>Bahan tiba di dapur</td><td>${hm(H.tibaBahan)} (${H.rs.km.toFixed(1)} km)</td></tr><tr><td>Masak selesai</td><td>${hm(H.akhir)}</td></tr></table>`+(H.w.length?`<b class="bad">${H.w.length} peringatan</b><ul class="bad">${H.w.map(x=>'<li>'+x+'</li>').join('')}</ul>`:'<b class="ok">Semua batas terpenuhi.</b>');
+ $('tab').innerHTML='<tr><th></th><th>Tujuan</th><th>Porsi</th><th>Jarak</th><th>Tiba</th></tr>'+D.map((d,i)=>`<tr data-i="${i}"><td><input type="checkbox" ${d.on?'checked':''} aria-label="Layani ${d.n}"></td><td>${d.n}</td><td>${d.m}</td><td>${d.on?d.h.km.toFixed(1)+' km':'-'}</td><td class="${d.on&&d.h.telat?'bad':''}">${d.on?hm(d.h.tiba):'-'}</td></tr>`).join('');
+ $('status').textContent=H.t.every(d=>d.h.osrm)?'Rute jalan: OSRM / OpenStreetMap':'Rute garis lurus x 1,3 (perkiraan)';
+ const s=$('slider');s.min=H.a;s.max=H.z;gerak()}
+let pilih={t:'k'};
+function isian(id,label,val,type='number',attr=''){return `<label>${label}<input data-k="${id}" type="${type}" value="${val}" ${attr}></label>`}
+function koord(o,est){const t=o.ubah?'ISIAN ANDA':est?'PERKIRAAN':'RESMI';return `<label>Koordinat <span class="tag ${o.ubah?'ASUMSI':t}">${t}</span><input data-k="koord" type="text" value="${o.lat.toFixed(6)}, ${o.lon.toFixed(6)}"></label>`}
+function panel(){let h='';
+ if(pilih.t==='k')h=`<h2>Dapur: ${K.n}</h2><small>Jl. Ki Hajar Dewantara No. 15 (daftar SPPG operasional). Titik peta diperkirakan dari koordinat SMPN 1 SoE (No. 18, jalan yang sama); geser penandanya bila perlu.</small>${koord(K,1)}${isian('mulai','Mulai masak',P.mulai,'time')}${isian('siap','Persiapan (menit)',P.siap)}${isian('batch','Porsi per batch',P.batch)}${isian('menit','Menit per batch',P.menit)}${isian('kemas','Kemas (menit)',P.kemas)}${isian('mobil','Jumlah mobil',P.mobil)}${isian('muat','Porsi per angkut',P.muat)}${isian('bongkar','Bongkar (menit)',P.bongkar)}${isian('kali','Pengali waktu (hujan/macet)',P.kali,'number','step="0.1" min="0.5"')}<small>Isian dapur selain lokasi adalah <b>asumsi</b>. Ganti dengan angka dapur sebenarnya.</small>`;
+ else if(pilih.t==='d'){const d=D[pilih.i];h=`<h2>${d.n}</h2><small>Sumber: ${d.sm}</small>${koord(d,d.est)}${isian('m','Jumlah penerima',d.m)}${isian('jm','Jam makan (asumsi)',d.jm,'time')}`+(d.on?`<small>Jarak ${d.h.km.toFixed(1)} km, antar ${Math.round(d.h.tmp)} menit, ${d.h.umur} menit dari matang sampai jam makan.</small>`:'')}
+ else{const s=S[pilih.i];h=`<h2>Pemasok: ${s.n}</h2><small>${s.sm}. Memasok: ${s.bahan}.</small>${koord(s,1)}<label>Dipakai sebagai pemasok<select data-k="sumber">${S.map((x,i)=>`<option value="${i}" ${i==P.sumber?'selected':''}>${x.n}</option>`).join('')}</select></label>${isian('berangkat','Jam berangkat (asumsi)',P.berangkat,'time')}<table><tr><th>Harga acuan NTT, 29 Des 2026</th><th>per kg</th></tr><tr><td>Beras medium I</td><td>Rp14.900</td></tr><tr><td>Daging ayam ras</td><td>Rp49.900</td></tr><tr><td>Telur ayam ras</td><td>Rp33.200</td></tr><tr><td>Cabai merah keriting</td><td>Rp80.850</td></tr></table><small>PIHPS BI, pasar tradisional, tingkat provinsi (bukan harga lapak ini).</small>`}
+ $('panel').innerHTML=h}
+$('panel').onchange=e=>{const k=e.target.dataset.k,v=e.target.value,o=pilih.t==='k'?K:pilih.t==='d'?D[pilih.i]:S[pilih.i];
+ if(k==='koord'){const [a,b]=v.split(',').map(Number);if(Math.abs(a)<=90&&Math.abs(b)<=180&&v.includes(',')){o.lat=a;o.lon=b;o.ubah=1;o.est=0;tanda()}}
+ else if(k==='m'){o.m=Math.max(0,Math.min(5000,+v||0))}else if(k==='jm'){if(v)o.jm=v}else if(k==='mulai'||k==='berangkat'){if(v)P[k]=v}else{const n=+v;if(n>0||k==='sumber'||(['siap','kemas','bongkar'].includes(k)&&n>=0))P[k]=n}
+ jadwalUlang();if(k==='sumber'){pilih={t:'s',i:P.sumber};panel()}};
+$('tab').onclick=e=>{const tr=e.target.closest('tr[data-i]');if(!tr)return;const i=+tr.dataset.i;if(e.target.type==='checkbox'){D[i].on=e.target.checked?1:0;jadwalUlang()}pilih={t:'d',i};panel()};
+$('sumber').innerHTML=`<p><span class="tag ATURAN">ATURAN</span></p><ul><li>2.500 porsi (2.000 murid + 500 3B), 3.000 dengan juru masak bersertifikat: ${L('https://finance.detik.com/berita-ekonomi-bisnis/d-8185320/bgn-batasi-dapur-mbg-maksimal-siapkan-3-000-porsi-per-hari','detikFinance')}</li><li>Waktu antar maksimal 30 menit: ${L('https://rm.id/baca-berita/government-action/340261/bgn-tata-ulang-distribusi-mbg-jarak-dapur-ke-sekolah-maksimal-30-menit','Rakyat Merdeka, 22 Des 2026')}</li><li>Jarak maksimal 6 km: ${L('https://jdih.bgn.go.id/jdih/57/download/file_peraturan','juknis BGN 2026')}. Dimakan paling lama 4 jam setelah matang: ${L('https://megapolitan.antaranews.com/berita/544597/','ANTARA')}</li><li>Bahan Rp8.000 (porsi kecil) dan Rp10.000 (porsi besar): ${L('https://www.metrotvnews.com/read/NnjCW7B6-bgn-ingatkan-anggaran-bahan-baku-untuk-mbg-maksimal-rp10-ribu','Metro TV')}. Operasional maksimal Rp3.000: ${L('https://nasional.kompas.com/read/2026/10/29/17152621/kepala-bgn-teken-aturan-baru-dana-operasional-maksimal-rp-3000-per-porsi','Kompas')}</li></ul><p><span class="tag ASUMSI">ASUMSI</span></p><ul><li>Separuh murid SD mendapat porsi kecil (kelas 1-3), separuh porsi besar. Kelompok 3B dihitung separuh kecil, separuh besar.</li><li>Jam makan, jadwal masak, kapasitas batch, mobil, dan jam berangkat pemasok.</li><li>Lokasi dapur, posyandu, dan pemasok di peta adalah perkiraan.</li><li>Waktu tempuh OSRM belum memperhitungkan kondisi jalan setempat.</li></ul><p><b>${SPPG.length} SPPG di TTS dalam daftar operasional</b> (belum ada koordinat):</p><ul>${SPPG.map(x=>'<li>'+x.n+'</li>').join('')}</ul>`;
+const map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/liberty',center:[K.lon,K.lat],zoom:13.6,pitch:55,bearing:-15,maxPitch:75});
+map.addControl(new maplibregl.NavigationControl({visualizePitch:true}));
+let siapPeta=0,mk=[],cars=[];
+const kosong={version:8,sources:{},layers:[{id:'bg',type:'background',paint:{'background-color':'#1d3336'}}]};
+const tunggu=setTimeout(()=>{if(!map.isStyleLoaded())map.setStyle(kosong)},7000);
+function lapis(){if(map.getSource('rute'))return;siapPeta=1;clearTimeout(tunggu);
+ if(map.getSource('openmaptiles')){try{map.addSource('dem',{type:'raster-dem',url:'https://tiles.mapterhorn.com/tilejson.json',encoding:'terrarium',tileSize:512});map.setTerrain({source:'dem',exaggeration:1.3})}catch(e){}}
+ map.addSource('rute',{type:'geojson',data:geo()});map.addLayer({id:'rute',type:'line',source:'rute',paint:{'line-color':['get','w'],'line-width':3,'line-opacity':.85}})}
+map.on('styledata',()=>{if(map.isStyleLoaded())lapis()});map.on('load',lapis);
+const geo=()=>({type:'FeatureCollection',features:[...H.t.map(d=>({type:'Feature',properties:{w:d.h.telat?'#dc2626':'#14b8a6'},geometry:{type:'LineString',coordinates:jalan(K,d).xy}})),{type:'Feature',properties:{w:'#a855f7'},geometry:{type:'LineString',coordinates:H.rs.xy}}]});
+function tanda(){mk.forEach(m=>m.remove());mk=[];
+ const buat=(o,t,i,warna,huruf)=>{const e=document.createElement('button');e.className='pin';e.style.background=warna;e.textContent=huruf;e.title=o.n;e.onclick=()=>{pilih={t,i};panel()};
+  const m=new maplibregl.Marker({element:e,draggable:true}).setLngLat([o.lon,o.lat]).addTo(map);m.on('dragend',()=>{const p=m.getLngLat();o.lat=p.lat;o.lon=p.lng;o.ubah=1;o.est=0;pilih={t,i};jadwalUlang()});mk.push(m)};
+ buat(K,'k',0,'#0f766e','D');D.forEach((d,i)=>buat(d,'d',i,d.j==='3B'?'#db2777':d.on?'#2563eb':'#64748b',d.j==='3B'?'P':'S'));S.forEach((s,i)=>buat(s,'s',i,'#7c3aed','B'))}
+function titik(xy,f){const s=[0];for(let i=1;i<xy.length;i++)s.push(s[i-1]+Math.hypot(xy[i][0]-xy[i-1][0],xy[i][1]-xy[i-1][1]));const x=f*s.at(-1);let i=1;while(i<s.length-1&&s[i]<x)i++;const g=(x-s[i-1])/((s[i]-s[i-1])||1);return [xy[i-1][0]+(xy[i][0]-xy[i-1][0])*g,xy[i-1][1]+(xy[i][1]-xy[i-1][1])*g]}
+function gerak(){const t=+$('slider').value;$('jam').textContent=hm(t);cars.forEach(c=>c.remove());cars=[];
+ const mobil=(xy,f,telat,judul)=>{const e=document.createElement('div');e.className='car'+(telat?' telat':'');e.title=judul;cars.push(new maplibregl.Marker({element:e}).setLngLat(titik(xy,f)).addTo(map))};
+ const b=mnt(P.berangkat);if(t>=b&&t<H.tibaBahan)mobil(H.rs.xy,(t-b)/(H.tibaBahan-b),H.tibaBahan>mnt(P.mulai),'Bahan menuju dapur');
+ for(const x of H.trip){if(t>=x.brk&&t<x.tiba)mobil(x.xy,(t-x.brk)/(x.tiba-x.brk),x.telat,'Antar ke '+x.d.n);else if(t>=x.tiba+P.bongkar&&t<x.pulang)mobil([...x.xy].reverse(),(t-x.tiba-P.bongkar)/(x.pulang-x.tiba-P.bongkar),false,'Kembali ke dapur')}}
+function jadwalUlang(){hitung();tanda();tampil();if(!$('panel').contains(document.activeElement))panel();if(siapPeta&&map.getSource('rute'))map.getSource('rute').setData(geo())}
+let main=null;$('play').onclick=()=>{if(main){clearInterval(main);main=null;$('play').textContent='Putar';return}const s=$('slider');if(+s.value>=+s.max)s.value=s.min;$('play').textContent='Jeda';main=setInterval(()=>{const t=+s.value,v=+$('laju').value,leg=[[mnt(P.berangkat),H.tibaBahan],...H.trip.flatMap(x=>[[x.brk,x.tiba],[x.tiba+P.bongkar,x.pulang]])],jalanNow=leg.some(([a,b])=>t>=a&&t<b),next=Math.min(...leg.map(l=>l[0]).filter(a=>a>t),Infinity);s.value=jalanNow?t+v*0.08:Math.min(t+v*3,next);gerak();if(+s.value>=+s.max)$('play').click()},100)};
+$('slider').oninput=gerak;
+$('b3d').onclick=()=>{const d=map.getPitch()<10;map.easeTo({pitch:d?55:0,bearing:d?-15:0});$('b3d').textContent=d?'Tampilan 2D':'Tampilan 3D'};
+jadwalUlang();$('slider').value=H.a;gerak();panel();
+</script></body></html>
