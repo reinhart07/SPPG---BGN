@@ -1,5 +1,4 @@
-// Perantara chatbot SPPG. Token tetap di server, tidak pernah dikirim ke browser.
-// Environment Variables di Vercel: SPPG_CHAT_BASE_URL dan SPPG_CHAT_TOKEN
+// Perantara chatbot SPPG. Token hanya ada di server.
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ galat: 'Gunakan metode POST.' });
@@ -22,14 +21,13 @@ module.exports = async function handler(req, res) {
       signal: AbortSignal.timeout(55000),
     });
     const data = await r.json().catch(() => null);
-    const sisa = r.headers.get('x-kuota-sisa');
     if (r.status === 429) return res.status(429).json({ galat: 'Kuota harian chatbot habis. Direset pukul 00.00 WIB.' });
-    if (r.status === 401) return res.status(502).json({ galat: 'Token chatbot tidak berlaku. Hubungi pengelola.' });
+    if (r.status === 401) return res.status(502).json({ galat: 'Token chatbot tidak berlaku.' });
     if (!r.ok || !data || typeof data.jawaban !== 'string')
       return res.status(502).json({ galat: 'Server chatbot bermasalah (kode ' + r.status + ').' });
-    return res.status(200).json({ jawaban: data.jawaban, sisa });
+    return res.status(200).json({ jawaban: data.jawaban });
   } catch (e) {
-    return res.status(504).json({ galat: 'Server chatbot tidak merespons. Pastikan aplikasinya sudah di-publish dan aktif.' });
+    return res.status(504).json({ galat: 'Server chatbot tidak merespons. Pastikan aplikasinya aktif.' });
   }
 };
 module.exports.config = { maxDuration: 60 };
