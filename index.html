@@ -144,10 +144,10 @@ function simul(skip){const use=IND.filter(x=>x[0]!==skip),l=R.filter(r=>r.sk!=nu
  document.querySelectorAll('[data-skip]').forEach(b=>b.className=b.dataset.skip===skip?'pri':'');}
 const simCard=()=>`<section class="card"><h2>Simulasi: uji buang indikator</h2><p class="mut">Pilih indikator yang dibuang. Skor dihitung ulang dari dua indikator sisanya. Oranye: 7 provinsi prioritas.</p><div class="tools"><button data-skip="">Semua indikator</button>${IND.map(x=>`<button data-skip="${x[0]}">Tanpa ${x[1]}</button>`).join('')}</div><div id="sim"></div><p class="mut">Uji periode di brief: kemiskinan diganti data Maret 2024, isi 10 besar tidak berubah.</p>${src('oecd','mk24','ssgi','mk','sp','bl')}</section>`;
 function chain(){const box=(x,y,w,h,d,c)=>`<path d="M${x} ${y}l${w} ${w/2}v${h}l${-w} ${-w/2}z" fill="${c}"/><path d="M${x+w} ${y+w/2}l${d} ${-d/2}v${h}l${-d} ${d/2}z" fill="${c}"/><path d="M${x+w} ${y+w/2}l${d} ${-d/2}v${h}l${-d} ${d/2}z" fill="#0004"/><path d="M${x} ${y}l${d} ${-d/2}l${w} ${w/2}l${-d} ${d/2}z" fill="${c}"/><path d="M${x} ${y}l${d} ${-d/2}l${w} ${w/2}l${-d} ${d/2}z" fill="#fff5"/>`;
- const S=[['1. Pemasok','Pemasok bahan pangan','var(--acc)',48],['2. Dapur SPPG','Lokasi, higiene, insiden, waktu masak','var(--hot)',66],['3. Pengantaran','Jarak antar, akses, status 3T','var(--r3)',28],['4. Penerima','Sasaran, penerima, sekolah, pesantren','var(--acc)',54]];
- return `<div class="tw"><svg viewBox="0 0 960 250" style="min-width:680px" role="img" aria-label="Ilustrasi rantai pasok: pemasok, dapur SPPG, pengantaran, penerima. Data belum tersedia.">
+ const S=[['1. Pemasok','Jumlah pasar (PODES)','var(--acc)',48],['2. Dapur SPPG','Lokasi, higiene, insiden, waktu masak','var(--hot)',66],['3. Pengantaran','Jarak antar, akses, status 3T','var(--r3)',28],['4. Penerima','Sasaran, penerima, sekolah, pesantren','var(--acc)',54]];
+ return `<div class="tw"><svg viewBox="0 0 960 250" style="min-width:680px" role="img" aria-label="Ilustrasi rantai pasok: pemasok, dapur SPPG, pengantaran, penerima. Sebagian data tersedia.">
  <path id="rute" d="M110 150H830" stroke="var(--mut)" stroke-width="4" stroke-dasharray="10 8" fill="none"/>
- ${S.map(([t,d,c,h],i)=>{const x=70+i*240;return `<ellipse cx="${x+40}" cy="158" rx="78" ry="24" fill="var(--line)"/>${box(x,140-h,44,h,34,c)}<g text-anchor="middle" fill="var(--fg)" font-size="15" font-weight="700"><text x="${x+40}" y="204">${t}</text><text x="${x+40}" y="222" font-size="11" font-weight="400" fill="var(--mut)">${d}</text><text x="${x+40}" y="240" font-size="11" fill="var(--hot)">data tidak tersedia</text></g>`}).join('')}
+ ${S.map(([t,d,c,h],i)=>{const x=70+i*240;return `<ellipse cx="${x+40}" cy="158" rx="78" ry="24" fill="var(--line)"/>${box(x,140-h,44,h,34,c)}<g text-anchor="middle" fill="var(--fg)" font-size="15" font-weight="700"><text x="${x+40}" y="204">${t}</text><text x="${x+40}" y="222" font-size="11" font-weight="400" fill="var(--mut)">${d}</text><text x="${x+40}" y="240" font-size="11" fill="var(--hot)">${["sebagian: pasar","ada: jumlah, alamat","sebagian: jalan","ada: sasaran"][i]}</text></g>`}).join('')}
  ${matchMedia('(prefers-reduced-motion:reduce)').matches?'':'<circle r="8" fill="var(--hot)" stroke="var(--card)" stroke-width="3"><animateMotion dur="5s" repeatCount="indefinite"><mpath href="#rute"/></animateMotion></circle>'}
  </svg></div><p class="mut">Ilustrasi alur, bukan lokasi atau jarak sebenarnya.</p>`}
 const PAGES={
@@ -168,7 +168,7 @@ peta:['Peta',()=>`
 <div id="map3"><p class="mut" style="padding:16px">Memuat peta…</p></div>
 <p class="mut">Batang berdiri di tengah provinsi, bukan di lokasi dapur. Papua Selatan perlu verifikasi. Papua Tengah dan Papua Pegunungan tanpa skor.</p>
 ${legend}${src('ssgi','mk','sp','bl','peta')}<div class="src">Negara tetangga: Natural Earth.</div></section>
-<section class="card"><h2>Rantai pasok dapur: data yang masih diperlukan</h2><p class="mut">Brief belum memuat titik lokasi dapur maupun data pemasok, sehingga rantai pasok belum bisa dipetakan atau dinilai. Alur di bawah adalah kerangka pemeriksaan.</p>
+<section class="card"><h2>Rantai pasok dapur: data yang masih diperlukan</h2><p class="mut"></p>
 ${chain()}</section>`],
 
 banding:['Perbandingan',()=>{const s=R.filter(r=>r.ps!=null).sort((a,b)=>b.ps-a.ps),max=s[0].ps,X=v=>50+(v-5)/35*640,Y=v=>380-v/32*360;
@@ -326,6 +326,7 @@ body dialog{width:min(560px,calc(100vw - 24px));box-shadow:0 30px 80px -20px #00
 dialog[open]{animation:naik .3s both}
 #cari input{width:100%}#cari ul{list-style:none;padding:0;max-height:50vh;overflow:auto}#cari li button{width:100%;text-align:left;border:0;background:none;display:flex;justify-content:space-between}#cari li button:hover,#cari li button:focus{background:color-mix(in srgb,var(--acc) 14%,transparent)}
 .st{display:inline-flex;align-items:center;gap:8px}
+.desk{color:var(--mut);font-size:14px;margin:2px 0 14px}.tg{display:inline-block;border-radius:6px;padding:0 7px;font-size:11px;font-weight:800;color:#fff;vertical-align:1px}.tg-A{background:#15803d}.tg-P{background:#b45309}.tg-D{background:#b91c1c}.mock{border:2px dashed var(--hot)!important}#tK .kpi{animation:none}
 @media (max-width:860px){
  body,body.mini{--sb:0px}
  body #nav,body.mini #nav{width:250px;transform:translateX(-105%)}
@@ -376,7 +377,7 @@ PAGES.sasaran=['Sasaran & Lokasi',()=>`
 <div><div class="big">${f(total[2])}</div>balita yang <b>diukur</b> pada 2024 (bukan seluruh balita)</div>
 <div><div class="big">${f(4833700)}</div>sasaran ibu hamil 2025 (ibu menyusui belum tersedia)</div>
 <div><div class="big">${f(284610)}</div>sekolah dan madrasah SD–SLB (data 29 Desember 2026), di luar PAUD</div>
-<div><div class="big">300–400 ribu</div>target lansia nasional 2026 (Kemensos); 36 ribu disabilitas. Sebaran provinsi tidak tersedia.</div></div>
+<div><div class="big">300–400 ribu</div>target lansia nasional 2026 (Kemensos); 36 ribu disabilitas. Sebaran per wilayah belum diambil.</div></div>
 <div class="src">Sumber: <a target="_blank" rel="noopener" href="https://setjen.kemkes.go.id/uploads/topics/profil-kesehatan-indonesia-2025-oudg5.pdf">Ibu hamil (Profil Kesehatan 2025)</a> · <a target="_blank" rel="noopener" href="https://referensi.data.kemendikdasmen.go.id/satpen/dikdas/000000/0">Jumlah sekolah (Kemendikdasmen)</a> · <a target="_blank" rel="noopener" href="https://www.statsindo.com/data/pendidikan/jumlah-peserta-didik-provinsi/">Peserta didik (Statsindo, mengutip Dapodik)</a> · balita: data Teritorial 2024 · <a target="_blank" rel="noopener" href="https://www.antaranews.com/berita/5398406/300-400-ribu-lansia-dan-36-ribu-disabilitas-masuk-target-mbg-tahun-ini">Lansia dan disabilitas (ANTARA)</a> · <a target="_blank" rel="noopener" href="https://www.bgn.go.id/operasional-sppg">Daftar SPPG BGN, 29 Desember 2026</a></div></section>
 <section class="card"><h2>Kebutuhan dapur per provinsi</h2><p>Kurang <b style="color:var(--hot)">${f(kurangT)}</b> dapur di ${nK} provinsi${nL?`, lebih ${f(lebihT)} di ${nL} provinsi`:'; tidak ada provinsi yang berlebih'}. Klik provinsi untuk simulasi.</p>
 <p class="mut">Rumus: angka terbesar antara (anak sekolah ÷ 2.000) dan ((balita + ibu hamil) ÷ 500). Perkiraan awal: angka 500 dianggap batas per dapur; bila boleh lebih, kekurangannya lebih kecil.</p><div id="lProv"></div></section>
@@ -418,9 +419,46 @@ function bagiBanding(){const h=[...document.querySelectorAll('#main h2')].find(x
   rows.forEach(r=>r.hidden=true);l.slice(page*10,page*10+10).forEach(r=>r.hidden=false);info.textContent=`${page+1}/${n}`;a.disabled=!page;b.disabled=page>=n-1};
  q.oninput=s.onchange=wl.onchange=u.onchange=()=>{page=0;draw()};a.onclick=()=>{page--;draw()};b.onclick=()=>{page++;draw()};draw()}
 
-function lengkapi(){const h=location.hash.slice(1);if(h==='banding')bagiBanding();if(h==='sasaran')sasaran()}
+function lengkapi(){const h=location.hash.slice(1);if(h==='banding')bagiBanding();if(h==='sasaran')sasaran();if(h==='tts')tts()}
 addEventListener('hashchange',lengkapi);
 window.SPPG={data:Object.entries(P).map(([n,a])=>({n,sppg:a[0],siswa:a[1],butuh:need(a,n),kurang:need(a,n)-a[0]}))};
+const T={"tter": 103668, "nter": 1189400, "ndap": 1456828, "bal": 40048, "nbal": 421957, "nbum": 126819, "lansia": 55380, "u519": 147274, "u04": 21883, "aspal": 38, "pasar": 75, "siswa": 126977, "bumil": 12036, "busui": 12036, "kec": [{"n": "Kota SoE", "pop": 41162, "luas": 28.08, "sppg": 4, "siswa": 10995, "balita": 3468, "bumil": 1042, "busui": 1042, "lansia": 4796}, {"n": "Mollo Selatan", "pop": 18236, "luas": 147.18, "sppg": 1, "siswa": 4871, "balita": 1536, "bumil": 462, "busui": 462, "lansia": 2125}, {"n": "Mollo Utara", "pop": 24697, "luas": 208.22, "sppg": 1, "siswa": 6597, "balita": 2081, "bumil": 625, "busui": 625, "lansia": 2877}, {"n": "Amanuban Timur", "pop": 16396, "luas": 149.26, "sppg": 0, "siswa": 4380, "balita": 1381, "bumil": 415, "busui": 415, "lansia": 1910}, {"n": "Amanuban Tengah", "pop": 17090, "luas": 87.71, "sppg": 2, "siswa": 4565, "balita": 1440, "bumil": 433, "busui": 433, "lansia": 1991}, {"n": "Amanuban Selatan", "pop": 24976, "luas": 326.01, "sppg": 1, "siswa": 6672, "balita": 2104, "bumil": 632, "busui": 632, "lansia": 2910}, {"n": "Amanuban Barat", "pop": 26189, "luas": 114.3, "sppg": 1, "siswa": 6996, "balita": 2206, "bumil": 663, "busui": 663, "lansia": 3051}, {"n": "Amanatun Selatan", "pop": 18827, "luas": 82.64, "sppg": 0, "siswa": 5029, "balita": 1586, "bumil": 477, "busui": 477, "lansia": 2193}, {"n": "Amanatun Utara", "pop": 16326, "luas": 105.84, "sppg": 0, "siswa": 4361, "balita": 1375, "bumil": 413, "busui": 413, "lansia": 1902}, {"n": "Kie", "pop": 23499, "luas": 162.78, "sppg": 0, "siswa": 6277, "balita": 1980, "bumil": 595, "busui": 595, "lansia": 2738}, {"n": "Kuanfatu", "pop": 19556, "luas": 136.52, "sppg": 0, "siswa": 5224, "balita": 1648, "bumil": 495, "busui": 495, "lansia": 2278}, {"n": "Fatumnasi", "pop": 6888, "luas": 198.65, "sppg": 0, "siswa": 1840, "balita": 580, "bumil": 175, "busui": 175, "lansia": 802}, {"n": "Polen", "pop": 14393, "luas": 250.29, "sppg": 0, "siswa": 3845, "balita": 1213, "bumil": 365, "busui": 365, "lansia": 1677}, {"n": "Batu Putih", "pop": 14542, "luas": 102.32, "sppg": 0, "siswa": 3885, "balita": 1225, "bumil": 368, "busui": 368, "lansia": 1694}, {"n": "Boking", "pop": 10398, "luas": 94.58, "sppg": 0, "siswa": 2778, "balita": 876, "bumil": 263, "busui": 263, "lansia": 1211}, {"n": "Toianas", "pop": 12275, "luas": 103.95, "sppg": 0, "siswa": 3279, "balita": 1034, "bumil": 311, "busui": 311, "lansia": 1430}, {"n": "Nunkolo", "pop": 14074, "luas": 69.09, "sppg": 0, "siswa": 3760, "balita": 1186, "bumil": 356, "busui": 356, "lansia": 1640}, {"n": "Oenino", "pop": 11910, "luas": 154.96, "sppg": 0, "siswa": 3181, "balita": 1003, "bumil": 302, "busui": 302, "lansia": 1388}, {"n": "Kolbano", "pop": 20461, "luas": 108.7, "sppg": 0, "siswa": 5466, "balita": 1724, "bumil": 518, "busui": 518, "lansia": 2384}, {"n": "Kot'olin", "pop": 11387, "luas": 58.94, "sppg": 0, "siswa": 3042, "balita": 959, "bumil": 288, "busui": 288, "lansia": 1327}, {"n": "Kualin", "pop": 21466, "luas": 195.84, "sppg": 1, "siswa": 5734, "balita": 1809, "bumil": 544, "busui": 544, "lansia": 2501}, {"n": "Mollo Barat", "pop": 8147, "luas": 165.14, "sppg": 1, "siswa": 2176, "balita": 686, "bumil": 206, "busui": 206, "lansia": 949}, {"n": "Kokbaun", "pop": 3366, "luas": 34.32, "sppg": 0, "siswa": 899, "balita": 284, "bumil": 85, "busui": 85, "lansia": 392}, {"n": "Noebana", "pop": 5074, "luas": 49.63, "sppg": 0, "siswa": 1355, "balita": 428, "bumil": 129, "busui": 129, "lansia": 591}, {"n": "Santian", "pop": 6453, "luas": 48.17, "sppg": 0, "siswa": 1724, "balita": 544, "bumil": 163, "busui": 163, "lansia": 752}, {"n": "Noebeba", "pop": 12611, "luas": 186.02, "sppg": 0, "siswa": 3369, "balita": 1062, "bumil": 319, "busui": 319, "lansia": 1469}, {"n": "Kuatnana", "pop": 17105, "luas": 141.22, "sppg": 0, "siswa": 4569, "balita": 1441, "bumil": 433, "busui": 433, "lansia": 1993}, {"n": "Fautmolo", "pop": 8106, "luas": 46.34, "sppg": 0, "siswa": 2165, "balita": 683, "bumil": 205, "busui": 205, "lansia": 944}, {"n": "Fatukopa", "pop": 5912, "luas": 65.59, "sppg": 0, "siswa": 1579, "balita": 498, "bumil": 150, "busui": 150, "lansia": 689}, {"n": "Mollo Tengah", "pop": 8008, "luas": 99.69, "sppg": 0, "siswa": 2139, "balita": 675, "bumil": 203, "busui": 203, "lansia": 933}, {"n": "Tobu", "pop": 10488, "luas": 98.89, "sppg": 0, "siswa": 2802, "balita": 884, "bumil": 266, "busui": 266, "lansia": 1222}, {"n": "Nunbena", "pop": 5328, "luas": 134.49, "sppg": 0, "siswa": 1423, "balita": 449, "bumil": 135, "busui": 135, "lansia": 621}]};
+const tag=(k)=>`<span class="tg tg-${k[0]}">${k}</span>`;
+PAGES.tts=['Simulasi Daerah',()=>`
+<section class="card mock"><h2>Simulasi lengkap satu daerah: Kabupaten Timor Tengah Selatan</h2><p><b>Mockup untuk menunjukkan cara kerja analisis. Bukan data resmi dan bukan usulan lokasi final.</b></p>
+<p>${tag('ASLI')} angka dari sumber yang disebut. ${tag('PROXY')} perkiraan yang diturunkan dari data asli. ${tag('DUMMY')} contoh karangan, hanya untuk memperlihatkan bentuk data.</p>
+<div class="tools"><label><input type="checkbox" id="tB" checked> Hitung ibu hamil dan menyusui</label><label>Dapur baru <input type="number" id="tN" min="0" max="200" value="30"></label></div><div class="kpis" id="tK"></div></section>
+<section class="card"><h2>Kecamatan mana yang dapat dapur baru lebih dulu</h2><p>Dapur baru dibagikan satu per satu ke kecamatan dengan sisa kekurangan terbesar. "Jarak terjauh" memperkirakan apakah dapur bisa menjangkau wilayahnya dalam 6 km atau 30 menit.</p><div id="tT"></div></section>
+<section class="card"><h2>Dari mana setiap angka diperoleh</h2><p>Dasar perhitungan untuk menjawab pertanyaan atas angka di halaman ini.</p><div class="tw"><table><thead><tr><th>Data</th><th>Status</th><th>Cara mendapatkan</th></tr></thead><tbody>${[
+['Penduduk, luas, lansia 60+ (55.380)','ASLI','Profil Kependudukan Dukcapil TTS (terbitan 2024, data 2023)'],
+['Jumlah SPPG per kecamatan (12)','ASLI','Daftar SPPG BGN, 29 Desember 2026'],
+['Balita diukur 40.048; jalan aspal 38%; pasar 75','ASLI','Teritorial 2024 dan PODES 2024'],
+['Siswa 126.977','PROXY','Porsi TTS di NTT pada data 2023 (103.668 dari 1.189.400) dikali siswa NTT 2026 (1.456.828)'],
+['Ibu hamil 12.036','PROXY','Ibu hamil NTT 2025 (126.819) dikali porsi balita TTS (40.048 dari 421.957)'],
+['Ibu menyusui 12.036','PROXY','Asumsi sama dengan ibu hamil (satu angkatan kelahiran)'],
+['Rincian siswa, balita, ibu, lansia per kecamatan','PROXY','Total kabupaten dibagi menurut porsi penduduk kecamatan'],
+['Jarak terjauh','PROXY','1,3 × akar(luas ÷ (3,14 × jumlah dapur)). Angka 1,3 adalah asumsi jalan berkelok; wilayah dianggap bulat'],
+['Waktu tempuh','DUMMY','Asumsi kecepatan 20 km/jam'],
+['Calon lokasi dan pasokan bahan','DUMMY','Contoh isian survei lapangan']].map(r=>`<tr><td>${r[0]}</td><td>${tag(r[1])}</td><td style="text-align:left;white-space:normal">${r[2]}</td></tr>`).join('')}</tbody></table></div>
+<div class="src">Sumber: <a target="_blank" rel="noopener" href="https://dukcapil.ttskab.go.id/sites/default/files/profil/profil_perkembangan_kependudukan_tts_thn_2024_ttd.pdf">Dukcapil Kabupaten TTS</a> · <a target="_blank" rel="noopener" href="https://www.bgn.go.id/operasional-sppg">Daftar SPPG BGN</a></div></section>
+<section class="card"><h2>Contoh penilaian calon lokasi dapur ${tag('DUMMY')}</h2><p>Bentuk hasil survei yang perlu diisi sebelum membangun. Lokasi hanya layak jika kelima syarat terpenuhi.</p><div class="tw"><table><thead><tr><th>Calon lokasi</th><th>Akses jalan</th><th>Listrik PLN</th><th>Air bersih</th><th>Bebas pencemar</th><th>Lahan aman</th><th>Hasil</th></tr></thead><tbody>${[['A, dekat pasar kecamatan',1,1,1,1,1],['B, dekat sekolah terbesar',1,1,0,1,1],['C, lahan desa di pinggir wilayah',0,1,0,1,1]].map(r=>{const n=r.slice(1).reduce((a,b)=>a+b);return `<tr><td>Calon ${r[0]}</td>${r.slice(1).map(v=>`<td>${v?'Ya':'<b style="color:var(--hot)">Tidak</b>'}</td>`).join('')}<td><b>${n===5?'Layak':`Belum layak (${n}/5)`}</b></td></tr>`}).join('')}</tbody></table></div></section>
+<section class="card"><h2>Apakah bahan pangan cukup? ${tag('DUMMY')}</h2><p>Membandingkan kebutuhan bahan per minggu (5 hari makan) dengan pasokan lokal. Takaran dan pasokan adalah angka contoh, belum dari survei pasar.</p><div id="tS"></div></section>`];
+function tts(){const $=i=>document.getElementById(i);
+ const hit=()=>{const ib=$('tB').checked,n=Math.max(0,Math.min(200,+$('tN').value||0));
+  const L=T.kec.map(k=>{const b=k.balita+(ib?k.bumil+k.busui:0);return{...k,b,butuh:Math.max(Math.ceil(k.siswa/2000),Math.ceil(b/500)),baru:0}});
+  const sisa=k=>k.butuh-k.sppg-k.baru;let pakai=0;
+  for(;pakai<n;pakai++){const t=L.reduce((a,k)=>sisa(k)>sisa(a)?k:a);if(sisa(t)<=0)break;t.baru++}
+  const B=T.bal+(ib?T.bumil+T.busui:0),kab=Math.max(Math.ceil(T.siswa/2000),Math.ceil(B/500)),kec=L.reduce((a,k)=>a+k.butuh,0),kurang=L.reduce((a,k)=>a+Math.max(0,k.butuh-k.sppg),0);
+  const km=k=>k.sppg+k.baru?1.3*Math.sqrt(k.luas/(Math.PI*(k.sppg+k.baru))):null;
+  $('tK').innerHTML=[[f(T.siswa+B),'calon penerima (siswa, balita'+(ib?', ibu hamil dan menyusui':'')+'), perkiraan'],[f(kab),`dapur dibutuhkan bila dihitung sekaligus sekabupaten (${f(kec)} bila per kecamatan)`],[f(kurang),'kekurangan dapur dijumlahkan per kecamatan, 12 sudah ada'],[f(L.filter(k=>km(k)!=null&&km(k)<=6).length)+' dari 32','kecamatan terjangkau 6 km setelah tambahan']].map(x=>`<div class="kpi"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+  daftar($('tT'),L.map(k=>[k.n,'Nusa Tenggara Timur',k.pop,k.luas,k.sppg,k.siswa,k.b,k.lansia,k.butuh,k.baru,Math.max(0,sisa(k)),km(k)]),
+   ['Kecamatan','Penduduk','Luas km²','SPPG ada','Siswa*','Balita & ibu*','Lansia*','Butuh','Dapur baru','Sisa kurang','Jarak terjauh*'],
+   r=>`<tr><td>${r[0]}</td><td>${f(r[2])}</td><td>${f(r[3],1)}</td><td>${r[4]}</td><td>${f(r[5])}</td><td>${f(r[6])}</td><td>${f(r[7])}</td><td>${r[8]}</td><td><b>${r[9]?'+'+r[9]:'0'}</b></td><td>${r[10]}</td><td>${r[11]==null?'Belum ada dapur':`<span style="color:${r[11]>6?'var(--hot)':'inherit'}">${f(r[11],1)} km · ${f(r[11]*3)} mnt</span>`}</td></tr>`,
+   [0,2,3,4,5,6,7,8,9,10,11].map(col),1,[8,-1]);
+  $('tT').querySelector('.w').hidden=true;$('tT').insertAdjacentHTML('beforeend','<p class="mut">* Perkiraan. Lansia ditampilkan sebagai informasi dan tidak ikut hitungan dapur. Waktu tempuh memakai asumsi 20 km/jam.</p>');
+  const porsi=T.siswa+B;
+  $('tS').innerHTML=`<div class="tw"><table><thead><tr><th>Bahan</th><th>Takaran per porsi</th><th>Butuh per minggu</th><th>Pasokan lokal</th><th>Terpenuhi</th></tr></thead><tbody>${[['Beras',80,32],['Telur atau lauk',55,12],['Sayur',60,25],['Buah',50,18]].map(([b,g,s])=>{const t=porsi*g*5/1e6;return `<tr><td>${b}</td><td>${g} g</td><td>${f(t,0)} ton</td><td>${s} ton</td><td><b>${f(Math.min(100,s/t*100))}%</b></td></tr>`}).join('')}</tbody></table></div><p class="mut">Pasar tercatat: 75 (PODES 2024, angka asli). Kekurangan pasokan harus didatangkan dari luar kabupaten.</p>`};
+ $('tB').onchange=hit;$('tN').oninput=hit;hit()}
 route();lengkapi();
 })();
 
@@ -429,9 +467,10 @@ route();lengkapi();
 (()=>{
 const I={menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',full:'<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>',
 ringkasan:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',peta:'<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6ZM9 3v15M15 6v15"/>',banding:'<path d="M3 3v18h18M8 17v-5M13 17V7M18 17v-9"/>',profil:'<circle cx="11" cy="11" r="7"/><path d="m21 21-5-5M8 11h6M11 8v6"/>',data:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/>',sasaran:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+tts:'<path d="M12 21s-7-5.7-7-11a7 7 0 0 1 14 0c0 5.3-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/>',
 kitchen:'<path d="M3 2v7c0 1.1.9 2 2 2a2 2 0 0 0 2-2V2M5 2v20M19 15V2a5 5 0 0 0-3 5v6c0 1.1.9 2 2 2h1Zm0 0v7"/>',alert:'<path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3ZM12 9v4M12 17h.01"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/><circle cx="9" cy="7" r="4"/>'};
 const svg=(k,c='#000')=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
-const st=document.createElement('style');st.textContent=document.getElementById('uicss').textContent+['ringkasan','peta','banding','profil','data','sasaran'].map(k=>`#nav a[href="#${k}"]{--i:url("data:image/svg+xml,${encodeURIComponent(svg(k))}")}`).join('');document.head.append(st);
+const st=document.createElement('style');st.textContent=document.getElementById('uicss').textContent+['ringkasan','peta','banding','profil','data','sasaran','tts'].map(k=>`#nav a[href="#${k}"]{--i:url("data:image/svg+xml,${encodeURIComponent(svg(k))}")}`).join('');document.head.append(st);
 const $=(s,p=document)=>p.querySelector(s), root=document.documentElement, ui=s=>svg(s,'currentColor');
 const simpan=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}, baca=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 
@@ -480,7 +519,31 @@ function profil(){const g=$('#main .grid');if(!g)return;const c=[...g.children].
  $('#pS').onchange=e=>{const s=e.target.value;[...c].sort((a,b)=>s==='i'?a.i-b.i:s==='az'?a.r.n.localeCompare(b.r.n):b.r[s]-a.r[s]).forEach(x=>g.append(x.el))}}
 
 function hias(){const h=PAGES[location.hash.slice(1)]?location.hash.slice(1):'ringkasan';if(h==='ringkasan')ringkas();if(h==='profil')profil();scrollTo(0,0)}
-addEventListener('hashchange',hias);hias();
+/* judul dan deskripsi widget: [judul lama, judul baru, deskripsi, ganti paragraf lama] */
+const JUDUL=[
+['Kekurangan dapur per provinsi','Provinsi mana yang paling banyak kekurangan dapur?','Panjang batang = perkiraan dapur yang masih harus ditambah (kebutuhan dikurangi SPPG per 29 Desember 2026).',0],
+['7 provinsi yang perlu diperiksa lebih dulu','7 provinsi prioritas untuk diperiksa lebih dulu','Urutan dari gabungan stunting, kemiskinan, dan balita stunting per dapur. Makin tinggi batang peta, makin banyak balita stunting per dapur.',1],
+['Layanan belum mengikuti kebutuhan','Apakah dapur sudah berada di tempat yang membutuhkan?','Membandingkan porsi dapur dengan porsi balita stunting di Jawa dan di provinsi yang stunting serta kemiskinannya sama-sama tinggi.',0],
+['Satu dapur, beban yang sangat berbeda','Berapa balita stunting yang ditanggung satu dapur?','Perbandingan Nusa Tenggara Timur dengan Jawa Barat. Satu titik mewakili sekitar 20 balita stunting.',1],
+['Keputusan yang dibutuhkan','Yang perlu diputuskan BGN','Empat pertanyaan yang harus dijawab sebelum hasil analisis dipakai.',0],
+['Syarat sebelum aktivasi','Syarat sebelum dapur baru dibuka','Keamanan pangan harus lolos dulu, terlepas dari tinggi rendahnya skor.',0],
+['Peta prioritas 3D','Di mana beban per dapur paling berat?','Warna = tingkat prioritas provinsi. Tinggi batang sesuai pilihan di bawah. Klik provinsi untuk rincian.',1],
+['Rantai pasok dapur: data yang masih diperlukan','Alur makanan dari pemasok sampai penerima','Empat tahap rantai pasok beserta data yang sudah dan belum dimiliki di tiap tahap.',1],
+['Stunting dan kemiskinan','Apakah provinsi miskin juga tinggi stuntingnya?','Satu titik = satu provinsi. Makin ke kanan stunting makin tinggi, makin ke atas makin banyak penduduk miskin.',0],
+['Simulasi: uji buang indikator','Apakah urutan prioritas tetap sama jika satu ukuran dibuang?','Pilih ukuran yang dibuang, lalu lihat berapa dari 7 provinsi prioritas yang tetap masuk 10 besar.',1],
+['Balita stunting per SPPG','Jumlah balita stunting per dapur di tiap provinsi','Makin panjang batang, makin berat beban satu dapur. Memakai SPPG per 8 Juni 2026.',0],
+['Jawa dan luar Jawa','Pembagian dapur antara Jawa dan luar Jawa','Membandingkan porsi dapur dengan porsi balita stunting.',0],
+['Data 38 provinsi','Angka dasar tiap provinsi','Data yang dipakai untuk menghitung skor. Gunakan filter untuk mencari dan mengurutkan.',0],
+['Rumus','Cara skor prioritas dihitung','Tiga ukuran diberi peringkat lalu dirata-rata dengan bobot sama.',0],
+['Keterbatasan','Hal yang belum bisa disimpulkan','Batas data yang perlu disebut saat hasil dipresentasikan.',0],
+['Data yang diminta ke BGN','Data yang perlu disediakan BGN','Dengan data ini, perkiraan bisa diganti angka sebenarnya.',0],
+['Semua sumber dari brief','Daftar sumber data','Klik untuk membuka dokumen atau halaman asal angka.',0],
+['Siapa yang harus dilayani','Berapa banyak calon penerima makan bergizi?','Jumlah tiap kelompok sasaran secara nasional.',0],
+['Kebutuhan dapur per provinsi','Berapa dapur dibutuhkan dan berapa kurangnya?','Kebutuhan minimum tiap provinsi dibandingkan dengan dapur yang sudah beroperasi.',0],
+['Simulasi: di mana dapur baru dibangun?','Jika ada dapur baru, kabupaten mana yang didahulukan?','Isi jumlah dapur baru, lalu lihat pembagiannya ke kabupaten dengan kekurangan terbesar.',0],
+['Cek pasokan sebelum membangun','Apakah calon lokasi layak dibangun?','Isi jarak dan waktu antar, lalu centang syarat yang sudah dipastikan lewat survei.',0]];
+function judul(){document.querySelectorAll('#main h2').forEach(h=>{const j=JUDUL.find(x=>x[0]===h.textContent);if(!j)return;h.textContent=j[1];const n=h.nextElementSibling;if(j[3]&&n?.tagName==='P')n.remove();h.insertAdjacentHTML('afterend',`<p class="desk">${j[2]}</p>`)})}
+const hias0=hias;const semua=()=>{hias0();judul()};addEventListener('hashchange',semua);semua();
 })();
 </script>
 </body></html>

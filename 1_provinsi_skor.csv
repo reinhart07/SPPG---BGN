@@ -1,0 +1,39 @@
+provinsi,wilayah,stunting_persen,miskin_persen,sppg_8juni2026,balita_stunting,balita_stunting_per_sppg,rank_stunting,rank_miskin,rank_beban,skor,prioritas_ke,tindakan
+Aceh,Sumatera,28.6,12.34,737,145736,197.742198100407,32,30,15,25.6666666666667,,Perluasan layanan lebih dulu
+Sumatera Utara,Sumatera,22,7.1,1592,316368,198.723618090452,17,17,17,17,,"Telusuri gizi ibu, sanitasi, pola asuh"
+Sumatera Barat,Sumatera,24.9,5.27,446,128090,287.19730941704,26,9,29,21.3333333333333,,"Telusuri gizi ibu, sanitasi, pola asuh"
+Riau,Sumatera,20.1,6.19,775,119559,154.269677419355,13.5,13,10,12.1666666666667,,"Telusuri gizi ibu, sanitasi, pola asuh"
+Jambi,Sumatera,17.1,6.67,234,55484,237.111111111111,7.5,16,25,16.1666666666667,,"Fokus mutu, bukan jumlah"
+Sumatera Selatan,Sumatera,15.9,9.5,850,117872,138.672941176471,5,22,8,11.6666666666667,,Jaga akses pangan
+Bengkulu,Sumatera,18.8,11.83,175,34668,198.102857142857,12,28,16,18.6666666666667,,Jaga akses pangan
+Lampung,Sumatera,15.9,9.31,1209,126853,104.923904052936,5,21,5,10.3333333333333,,Jaga akses pangan
+Bangka Belitung,Sumatera,20.1,4.75,106,26196,247.132075471698,13.5,5,27,15.1666666666667,,"Telusuri gizi ibu, sanitasi, pola asuh"
+Kepulauan Riau,Sumatera,15,4.09,263,29133,110.771863117871,3,4,7,4.66666666666667,,"Fokus mutu, bukan jumlah"
+DKI Jakarta,Jawa,17.3,3.96,667,128788,193.085457271364,9,3,14,8.66666666666667,,"Fokus mutu, bukan jumlah"
+Jawa Barat,Jawa,15.9,6.54,6721,638171,94.9517928879631,5,15,2,7.33333333333333,,"Fokus mutu, bukan jumlah"
+Jawa Tengah,Jawa,17.1,9.21,4590,485759,105.829847494553,7.5,20,6,11.1666666666667,,Jaga akses pangan
+DI Yogyakarta,Jawa,17.4,9.7,461,42431,92.0412147505423,10,23,1,11.3333333333333,,Jaga akses pangan
+Jawa Timur,Jawa,14.7,9.06,4340,430661,99.2306451612903,2,19,3,8,,Jaga akses pangan
+Banten,Jawa,21.1,5.38,1403,209542,149.352815395581,16,10,9,11.6666666666667,,"Telusuri gizi ibu, sanitasi, pola asuh"
+Bali,Bali & Nusa Tenggara,8.7,3.44,277,27961,100.942238267148,1,1,4,2,,"Fokus mutu, bukan jumlah"
+Nusa Tenggara Barat,Bali & Nusa Tenggara,29.8,11.17,871,153627,176.380022962113,33,27,12,24,,Perluasan layanan lebih dulu
+Nusa Tenggara Timur,Bali & Nusa Tenggara,37,17.52,339,214084,631.516224188791,36,33,35,34.6666666666667,1,"Stunting dan beban per SPPG tertinggi setelah Papua Selatan: verifikasi sasaran, tambah layanan termasuk balita dan ibu hamil"
+Kalimantan Barat,Kalimantan,26.8,5.78,566,134328,237.328621908127,30,11,26,22.3333333333333,,"Telusuri gizi ibu, sanitasi, pola asuh"
+Kalimantan Tengah,Kalimantan,22.1,5.09,136,54907,403.727941176471,18,6,32,18.6666666666667,,"Telusuri gizi ibu, sanitasi, pola asuh"
+Kalimantan Selatan,Kalimantan,22.9,3.63,312,83610,267.980769230769,20,2,28,16.6666666666667,,"Telusuri gizi ibu, sanitasi, pola asuh"
+Kalimantan Timur,Kalimantan,22.2,5.14,326,73275,224.769938650307,19,7,22,16,,"Telusuri gizi ibu, sanitasi, pola asuh"
+Kalimantan Utara,Kalimantan,17.6,5.18,67,11532,172.119402985075,11,8,11,10,,"Fokus mutu, bukan jumlah"
+Sulawesi Utara,Sulawesi,20.8,6.32,203,42035,207.068965517241,15,14,18,15.6666666666667,,"Telusuri gizi ibu, sanitasi, pola asuh"
+Sulawesi Tengah,Sulawesi,26.1,10.46,239,70943,296.832635983264,28.5,26,30,28.1666666666667,6,Sanitasi dan ASI di bawah nasional: intervensi gabungan
+Sulawesi Selatan,Sulawesi,23.3,7.24,892,185706,208.190582959641,22,18,19,19.6666666666667,,"Telusuri gizi ibu, sanitasi, pola asuh"
+Sulawesi Tenggara,Sulawesi,26.1,10.02,328,70513,214.978658536585,28.5,25,20,24.5,,Perluasan layanan lebih dulu
+Gorontalo,Sulawesi,23.8,12.16,117,25617,218.948717948718,23,29,21,24.3333333333333,,Perluasan layanan lebih dulu
+Sulawesi Barat,Sulawesi,35.4,10,225,51932,230.808888888889,35,24,23,27.3333333333333,7,"Tidak tampak dari ketiga indikator: telusuri anemia ibu, MP-ASI, akses layanan"
+Maluku,Maluku & Papua,28.4,14.91,124,52275,421.572580645161,31,31,34,32,4,"ASI rendah: konseling menyusui dan gizi ibu, selain dapur"
+Maluku Utara,Maluku & Papua,23.2,5.79,125,29032,232.256,21,12,24,19,,"Telusuri gizi ibu, sanitasi, pola asuh"
+Papua,Maluku & Papua,24.7,18.39,92,16463,178.945652173913,25,34,13,24,,Perluasan layanan lebih dulu
+Papua Barat,Maluku & Papua,24.6,18.68,65,26291,404.476923076923,24,36,33,31,5,ASI rendah dan kemiskinan tinggi: gizi ibu dan akses pangan
+Papua Selatan,Maluku & Papua,25.8,18.54,20,36859,1842.95,27,35,36,32.6666666666667,2,Sanitasi rendah: periksa air dan jamban; pastikan dulu data balita
+Papua Barat Daya,Maluku & Papua,30.5,16.49,48,17385,362.1875,34,32,31,32.3333333333333,3,"Stunting tinggi, dapur sedikit: tambah layanan dan sanitasi"
+Papua Tengah,Maluku & Papua,32.5,30.41,36,,,,,,,,Verifikasi khusus lewat jalur tersendiri. Tanpa skor bukan berarti aman.
+Papua Pegunungan,Maluku & Papua,40,26.34,14,,,,,,,,Verifikasi khusus lewat jalur tersendiri. Tanpa skor bukan berarti aman.
