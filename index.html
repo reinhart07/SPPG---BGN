@@ -546,4 +546,74 @@ function judul(){document.querySelectorAll('#main h2').forEach(h=>{const j=JUDUL
 const hias0=hias;const semua=()=>{hias0();judul()};addEventListener('hashchange',semua);semua();
 })();
 </script>
+<!-- chatbot-sppg -->
+<style>
+#cbBtn{position:fixed;right:18px;bottom:18px;z-index:9000;background:var(--acc);color:#fff;border:0;border-radius:999px;padding:12px 18px;font-family:inherit;font-weight:600;font-size:14px;line-height:1;cursor:pointer;display:flex;gap:8px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#cbBtn svg{width:18px!important;height:18px!important;flex:none}
+#cbBox{position:fixed;right:18px;bottom:72px;z-index:9001;width:min(460px,calc(100vw - 24px));height:min(640px,calc(100vh - 96px));background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:14px;display:none;flex-direction:column;overflow:hidden;box-shadow:0 16px 48px rgba(0,0,0,.3)}
+#cbBox.on{display:flex}#cbBox header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+#cbBox header b{display:block;font-size:14px}#cbBox small{color:var(--mut);font-size:11px}
+#cbBox button.cbk{background:transparent;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:5px 9px;cursor:pointer;font-size:12px}
+#cbLog{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px;font-size:13px;line-height:1.5}
+.cbm{border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--bg);overflow-x:auto;flex:none}
+.cbm.u{align-self:flex-end;background:var(--acc);color:#fff;border:0;max-width:85%}
+.cbm p{margin:0 0 8px}.cbm p:last-child{margin:0}.cbm ul,.cbm ol{margin:0 0 8px;padding-left:18px}
+.cbm table{border-collapse:collapse;width:100%;margin:0 0 8px;font-size:12px}.cbm td,.cbm th{border:1px solid var(--line);padding:4px 6px;text-align:left}
+#cbSaran{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 8px}
+#cbForm{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+#cbIn{flex:1;min-width:0;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:13px}
+#cbKirim{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:0 14px;cursor:pointer}#cbKirim:disabled{opacity:.5;cursor:default}
+</style>
+<button id="cbBtn" type="button" aria-controls="cbBox" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Simulasi Dapur</button>
+<section id="cbBox" role="dialog" aria-label="Chatbot simulasi dapur SPPG">
+  <header><div><b>Chatbot Simulasi Dapur SPPG</b><small id="cbKet">Beras dan lauk: PIHPS NTT. Data lain masih contoh.</small></div>
+  <div style="display:flex;gap:6px"><button class="cbk" id="cbBaru" type="button">Chat baru</button><button class="cbk" id="cbTutup" type="button">Tutup</button></div></header>
+  <div id="cbLog" aria-live="polite"></div>
+  <div id="cbSaran"></div>
+  <form id="cbForm"><input id="cbIn" maxlength="500" autocomplete="off" placeholder="Contoh: jembatan putus ke SD Contoh 4"><button id="cbKirim" type="submit">Kirim</button></form>
+</section>
+<script>
+(()=>{
+const $=i=>document.getElementById(i),box=$('cbBox'),log=$('cbLog'),inp=$('cbIn'),kirim=$('cbKirim');
+const idBaru=()=>'web-'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2));
+let sesi=idBaru(),sibuk=false;
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tebal=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+function md(t){
+  const L=t.split('\n');let h='',i=0;
+  const sel=l=>l.trim().replace(/^\||\|$/g,'').split('|').map(x=>x.trim());
+  while(i<L.length){
+    const l=L[i];
+    if(/^\s*\|/.test(l)){const r=[];while(i<L.length&&/^\s*\|/.test(L[i]))r.push(L[i++]);
+      const d=r.filter(x=>!/^[\s|:-]+$/.test(x));
+      h+='<table>'+d.map((x,n)=>'<tr>'+sel(x).map(c=>n?'<td>'+tebal(c)+'</td>':'<th>'+tebal(c)+'</th>').join('')+'</tr>').join('')+'</table>';continue}
+    const m=l.match(/^\s*([-*]|\d+\.)\s+/);
+    if(m){const tag=/\d/.test(m[1])?'ol':'ul',re=tag==='ol'?/^\s*\d+\.\s+/:/^\s*[-*]\s+/,mulai=tag==='ol'?' start="'+parseInt(m[1])+'"':'';let it='';
+      while(i<L.length&&re.test(L[i]))it+='<li>'+tebal(L[i++].replace(re,''))+'</li>';
+      h+='<'+tag+mulai+'>'+it+'</'+tag+'>';continue}
+    if(l.trim())h+='<p>'+tebal(l.replace(/^#+\s*/,''))+'</p>';i++}
+  return h}
+function pesanBaru(isi,u){const d=document.createElement('div');d.className='cbm'+(u?' u':'');if(u)d.textContent=isi;else d.innerHTML=md(isi);log.appendChild(d);log.scrollTop=u?log.scrollHeight:d.offsetTop-log.offsetTop-10;return d}
+function awal(){log.innerHTML='';pesanBaru('Tulis kejadian apa saja di dapur SPPG, saya hitung dampaknya ke biaya, jadwal, dan pengiriman.')}
+async function tanya(q){
+  if(sibuk||!q.trim())return;sibuk=true;kirim.disabled=true;inp.value='';$('cbSaran').style.display='none';pesanBaru(q,true);
+  const tunggu=pesanBaru('Sedang menghitung...'),milik=sesi;
+  try{
+    const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pesan:q,session_id:milik})});
+    const d=await r.json().catch(()=>({}));
+    if(milik!==sesi)return;
+    tunggu.remove();
+    pesanBaru(r.ok&&d.jawaban?d.jawaban:(d.galat||'Chatbot tidak dapat dihubungi (kode '+r.status+').'));
+  }catch(e){if(milik===sesi){tunggu.remove();pesanBaru('Koneksi gagal. Coba lagi.')}}
+  finally{sibuk=false;kirim.disabled=false}
+}
+['Berapa biaya produksi dapur hari ini?','Anggaran dipotong 20%','Ada 300 siswa baru','Ada dugaan keracunan di SD Contoh 2'].forEach(q=>{const b=document.createElement('button');b.type='button';b.className='cbk';b.textContent=q;b.onclick=()=>tanya(q);$('cbSaran').appendChild(b)});
+const buka=v=>{box.classList.toggle('on',v);$('cbBtn').setAttribute('aria-expanded',v);if(v)inp.focus()};
+$('cbBtn').onclick=()=>buka(!box.classList.contains('on'));$('cbTutup').onclick=()=>buka(false);
+$('cbBaru').onclick=()=>{sesi=idBaru();$('cbSaran').style.display='';awal()};
+$('cbForm').onsubmit=e=>{e.preventDefault();tanya(inp.value)};
+addEventListener('keydown',e=>{if(e.key==='Escape')buka(false)});
+awal();
+})();
+</script>
 </body></html>
